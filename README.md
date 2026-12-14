@@ -13,10 +13,10 @@ English | [简体中文](https://github.com/UiloOrg/kit-auto-complete/blob/main/
 
 Type to suggest and select options with local or remote data, custom filtering, open on focus, first-item highlight, looping navigation, keyboard support, and a touch inline list.
 
-- Category：Form
-- Since：0.1.0
-- Repository：[UiloOrg/kit-auto-complete](https://github.com/UiloOrg/kit-auto-complete)
-- Documentation：[uilo.dev/components/auto-complete](https://uilo.dev/components/auto-complete)
+- Category: Form
+- Since: 0.1.0
+- Repository: [UiloOrg/kit-auto-complete](https://github.com/UiloOrg/kit-auto-complete)
+- Documentation: [uiloorg.github.io/kit/components/auto-complete](https://uiloorg.github.io/kit/components/auto-complete)
 
 ## Install
 

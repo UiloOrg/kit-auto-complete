@@ -16,7 +16,7 @@
 - 分类：表单
 - 起始版本：0.1.0
 - 仓库：[UiloOrg/kit-auto-complete](https://github.com/UiloOrg/kit-auto-complete)
-- 文档：[uilo.dev/zh-CN/components/auto-complete](https://uilo.dev/zh-CN/components/auto-complete)
+- 文档：[uiloorg.github.io/kit/zh-CN/components/auto-complete](https://uiloorg.github.io/kit/zh-CN/components/auto-complete)
 
 ## 安装
 
