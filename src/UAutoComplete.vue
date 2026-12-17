@@ -443,10 +443,6 @@ const runFetch = async (query: string): Promise<void> => {
 
 const scheduleFetch = (query: string): void => {
   cancelFetch();
-  if (query.length < minQueryLength.value) {
-    fetched.value = [];
-    return;
-  }
   internalLoading.value = true;
   if (props.debounce > 0) {
     searchTimer = setTimeout(() => {

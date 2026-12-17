@@ -15,6 +15,8 @@ import SizesDemo from '../../examples/SizesDemo.vue';
 import SlotsDemo from '../../examples/SlotsDemo.vue';
 import StatesDemo from '../../examples/StatesDemo.vue';
 
+import AutoCompleteCoverageDemo from './AutoCompleteCoverageDemo.vue';
+
 const demos = {
   basic: BasicDemo,
   sizes: SizesDemo,
@@ -28,6 +30,7 @@ const demos = {
   inner: InnerDemo,
   placement: PlacementDemo,
   mobileMode: MobileModeDemo,
+  lab: AutoCompleteCoverageDemo,
 } as const;
 
 const key = new URLSearchParams(window.location.search).get('demo') ?? 'basic';
