@@ -1,7 +1,8 @@
 import { mount } from '@vue/test-utils';
-import { h } from 'vue';
+import { h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { UAutoComplete as UAutoCompleteFromIndex } from '../src';
 import UAutoComplete from '../src/UAutoComplete.vue';
 
 import type { AutoCompleteOption } from '../src/UAutoComplete.vue';
@@ -376,5 +377,135 @@ describe('UAutoComplete', () => {
     input.element.focus();
     exposed.blur();
     expect(document.activeElement).not.toBe(input.element);
+  });
+
+  it('禁用建议不响应悬停激活', async () => {
+    wrapper = mountAuto();
+    const input = wrapper.find('input');
+    await input.setValue('深');
+    await waitForPanel();
+    const disabled = document.querySelector<HTMLElement>('.u-auto-complete__option.is-disabled');
+    expect(disabled).not.toBeNull();
+    disabled!.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    await nextTick();
+    expect(disabled!.classList.contains('is-active')).toBe(false);
+    expect(input.attributes('aria-activedescendant')).toBeUndefined();
+
+    await input.setValue('州');
+    await waitForPanel();
+    const enabled = document.querySelector<HTMLElement>('.u-auto-complete__option');
+    expect(enabled).not.toBeNull();
+    enabled!.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    await nextTick();
+    expect(enabled!.classList.contains('is-active')).toBe(true);
+    expect(input.attributes('aria-activedescendant')).toBeTruthy();
+  });
+
+  it('远程联想失败时清空结果且 debounce>0 延迟请求', async () => {
+    const failing = vi.fn(() => Promise.reject(new Error('failed')));
+    wrapper = mountAuto({ fetchSuggestions: failing, debounce: 0 });
+    await wrapper.find('input').setValue('北');
+    await vi.waitFor(() => expect(failing).toHaveBeenCalledWith('北'));
+    await vi.waitFor(() =>
+      expect(
+        document.querySelector('.u-auto-complete__list')?.getAttribute('aria-busy'),
+      ).toBeNull(),
+    );
+    expect(optionElements()).toHaveLength(0);
+
+    wrapper.unmount();
+    const debounced = vi.fn((query: string) => Promise.resolve(matchCity(query)));
+    wrapper = mountAuto({ fetchSuggestions: debounced, debounce: 20 });
+    await wrapper.find('input').setValue('广');
+    await vi.waitFor(() => expect(debounced).toHaveBeenCalledWith('广'));
+    await vi.waitFor(() => expect(optionElements()[0]?.textContent).toContain('广州'));
+  });
+
+  it('远程联想点击触发加载且已有结果时不重复请求', async () => {
+    const fetchSuggestions = vi.fn((query: string) => Promise.resolve(matchCity(query)));
+    wrapper = mountAuto({ fetchSuggestions, modelValue: '北', debounce: 0 });
+    await wrapper.find('.u-auto-complete').trigger('click');
+    await vi.waitFor(() => expect(fetchSuggestions).toHaveBeenCalledWith('北'));
+    await vi.waitFor(() => expect(optionElements()).toHaveLength(1));
+    await wrapper.find('.u-auto-complete').trigger('click');
+    expect(fetchSuggestions).toHaveBeenCalledTimes(1);
+  });
+
+  it('远程联想输入清空到最短长度以下会取消请求并关闭面板', async () => {
+    let resolveFetch: (value: AutoCompleteOption[]) => void = () => undefined;
+    const pending = vi.fn(
+      () =>
+        new Promise<AutoCompleteOption[]>((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+    wrapper = mountAuto({ fetchSuggestions: pending, debounce: 0 });
+    const input = wrapper.find('input');
+    await input.setValue('北');
+    await vi.waitFor(() => expect(pending).toHaveBeenCalledWith('北'));
+    await input.setValue('');
+    await vi.waitFor(() => expect(input.attributes('aria-expanded')).toBe('false'));
+    resolveFetch([]);
+    await nextTick();
+  });
+
+  it('Home 与 End 在打开面板时定位首尾项，关闭时忽略', async () => {
+    wrapper = mountAuto();
+    const input = wrapper.find('input');
+    await input.trigger('keydown', { key: 'Home' });
+    expect(input.attributes('aria-activedescendant')).toBeUndefined();
+
+    await input.setValue('州');
+    await waitForPanel();
+    await input.trigger('keydown', { key: 'End' });
+    let activeId = input.attributes('aria-activedescendant');
+    expect(document.getElementById(activeId ?? '')?.textContent).toContain('杭州');
+    await input.trigger('keydown', { key: 'Home' });
+    activeId = input.attributes('aria-activedescendant');
+    expect(document.getElementById(activeId ?? '')?.textContent).toContain('广州');
+  });
+
+  it('allowFreeInput=false 时失焦匹配到选项会更新提交值', async () => {
+    wrapper = mountAuto({ modelValue: '北京', allowFreeInput: false });
+    const input = wrapper.find('input');
+    await input.setValue('上海');
+    await input.trigger('keydown', { key: 'Escape' });
+    await waitForPanelGone();
+    await input.trigger('change');
+    expect(wrapper.emitted('change')?.at(-1)).toEqual(['上海']);
+    expect(input.element.value).toBe('上海');
+  });
+
+  it('面板关闭时回车打开面板，打开无高亮项时回车提交自由输入', async () => {
+    wrapper = mountAuto({ modelValue: '北京' });
+    const input = wrapper.find('input');
+    await input.trigger('keydown', { key: 'Enter' });
+    await waitForPanel();
+    expect(input.attributes('aria-expanded')).toBe('true');
+
+    await input.trigger('keydown', { key: 'Enter' });
+    await waitForPanelGone();
+    expect(wrapper.emitted('change')?.at(-1)).toEqual(['北京']);
+  });
+
+  it('外部 modelValue 变化同步输入与提交值', async () => {
+    wrapper = mountAuto({ modelValue: '北京' });
+    const input = wrapper.find('input');
+    await wrapper.setProps({ modelValue: '上海' });
+    await vi.waitFor(() => expect(input.element.value).toBe('上海'));
+  });
+
+  it('聚焦后进入 loading 会打开面板', async () => {
+    wrapper = mountAuto({ loading: false });
+    const input = wrapper.find('input');
+    await input.trigger('focus');
+    expect(document.querySelector('.u-auto-complete__list')).toBeNull();
+    await wrapper.setProps({ loading: true });
+    await waitForPanel();
+    expect(input.attributes('aria-expanded')).toBe('true');
+  });
+
+  it('包入口导出组件', () => {
+    expect(UAutoCompleteFromIndex).toBe(UAutoComplete);
   });
 });
