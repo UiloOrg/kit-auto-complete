@@ -9,8 +9,6 @@
 
 English | [简体中文](https://github.com/UiloOrg/kit-auto-complete/blob/main/README.zh-CN.md)
 
-> Auto-generated. Edit TSDoc in the component `<script>` block, copy in `src/i18n/*.json`, or `uilo` in `package.json`, then run `pnpm docs:gen`.
-
 Type to suggest and select options with local or remote data, custom filtering, open on focus, first-item highlight, looping navigation, keyboard support, and a touch inline list.
 
 - Category: Form

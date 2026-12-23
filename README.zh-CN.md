@@ -9,8 +9,6 @@
 
 [English](https://github.com/UiloOrg/kit-auto-complete/blob/main/README.md) | 简体中文
 
-> 自动生成，请修改组件 `<script>` 块的 TSDoc、`src/i18n/*.json` 文案或 `package.json` 的 `uilo` 后运行 `pnpm docs:gen`。
-
 输入关键词联想并选择建议项，支持本地与远程数据、自定义过滤、聚焦展开、默认高亮、循环导航、键盘操作和触屏内联列表。
 
 - 分类：表单
