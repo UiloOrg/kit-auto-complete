@@ -12,7 +12,6 @@
 输入关键词联想并选择建议项，支持本地与远程数据、自定义过滤、聚焦展开、默认高亮、循环导航、键盘操作和触屏内联列表。
 
 - 分类：表单
-- 起始版本：0.1.0
 - 仓库：[UiloOrg/kit-auto-complete](https://github.com/UiloOrg/kit-auto-complete)
 - 文档：[uiloorg.github.io/kit/zh-CN/components/auto-complete](https://uiloorg.github.io/kit/zh-CN/components/auto-complete)
 
