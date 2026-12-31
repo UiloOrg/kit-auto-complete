@@ -4,5 +4,5 @@
 
 ### Features
 
-* 初始化自动完成组件 ([391841f](https://github.com/UiloOrg/kit-auto-complete/commit/391841fac627331e48a0f384cd135c320ea81f1c))
-* 接入 conventional-changelog 双语更新日志 ([02879c6](https://github.com/UiloOrg/kit-auto-complete/commit/02879c65d7530891627f48dc330691677b9ad68b))
+- 初始化自动完成组件 ([391841f](https://github.com/UiloOrg/kit-auto-complete/commit/391841fac627331e48a0f384cd135c320ea81f1c))
+- 接入 conventional-changelog 双语更新日志 ([02879c6](https://github.com/UiloOrg/kit-auto-complete/commit/02879c65d7530891627f48dc330691677b9ad68b))
